@@ -505,12 +505,22 @@ When the user says "next" (or confirms a step), the assistant will:
 > This section is the **only** progress ledger. The milestone step lists above are the
 > plan of record and are never annotated inline — status lives here only, to avoid drift.
 
-- **Milestone 0, Step 1 — done:** monorepo folder `D:\C#\ASP.NET\Projects\erp-sdui-studio` exists.
-- **Milestone 0, Step 2 — done:** `git init`; default branch `main`; zero commits so far (the protected-`main` rule is not yet in force).
+- **Milestone 0, Step 1 — done:** monorepo folder `D:\CSharp\ASP.NET\Projects\erp-sdui-studio` exists.
+- **Path constraint (locked):** the repo path must contain no `#`, `%` or `[` — Turbopack
+  misparses them as URL fragments and fails with
+  `webpack loader path "D:\C" is outside configured roots`. The original `D:\C#\...` path hit
+  exactly this; the folder was renamed to `D:\CSharp\...`.
+- **Milestone 0, Step 2 — done:** `git init`; default branch `main`.
 - **Milestone 0, Step 3 — done:** root `.gitignore` created and verified with `git check-ignore` (`bin`/`obj`, `node_modules`).
-- **Milestone 0, Step 4 — done:** root `README.md` + root `package.json` (pnpm scripts + `concurrently`); `pnpm-lock.yaml` generated.
+- **Milestone 0, Step 4 — done:** root `README.md` + root `package.json` (pnpm scripts + `concurrently`); root `pnpm-lock.yaml` generated.
 - **Milestone 0, Step 5 — done early** (before Steps 3–4, since the rules file must exist before the work it governs): root `AGENTS.md` created and extended with rule 4.
+- **Milestone 0, Step 6 — done:** initial setup commit `9cafc22` directly on `main` (repo docs/config only, 5 files). This is the one and only permitted direct commit to `main`.
+- **Milestone 0, Step 7 — done:** `.git/hooks/pre-commit` installed (LF-only, `#!/bin/sh`) and verified in both directions — rejects a commit on `main`, permits one on a feature branch.
+- **Milestone 0, Step 8 — done:** working branch `feat/milestone-0-setup` created from `main`.
+- **Milestone 0, Step 9 — done:** `backend/` and `frontend/` folders created.
+- **Milestone 0, Step 10 — done:** ASP.NET Core 7 Web API scaffolded in `backend/` as project `ErpSdui.Api` (SDK `7.0.200` template defaults to controllers); `dotnet build backend` clean.
+- **Milestone 0, Step 11 — done:** Next.js `16.5.1` (App Router, TypeScript, Tailwind 4, `src/`, `@/*` alias) scaffolded in `frontend/` with pnpm; no nested `.git`.
+- **Milestone 0, Step 12 — done:** both apps run. Backend pinned to `http://localhost:5000` (https `5001`) in `backend/Properties/launchSettings.json`; frontend renders on `http://localhost:3000`; `pnpm -C frontend build` succeeds; `pnpm dev` runs both under `concurrently`.
 - **Environment confirmed:** .NET SDK `7.0.200`, Node `v24.15.0`, pnpm `11.9.0`; `engines.node` = `>=22`.
-- **Next step:** Milestone 0, Step 6 — initial setup commit directly on `main`.
-- **After Step 6:** install `.git/hooks/pre-commit` (Step 7), then all further work on `feat/milestone-0-setup` (Step 8).
-- **Reminder:** once the initial setup commit is made, direct commits to `main` are forbidden.
+- **Next step:** Milestone 0, Step 13 — commit the scaffolds on `feat/milestone-0-setup`, push, open and merge the first PR into `main`.
+- **Reminder:** direct commits to `main` are forbidden — the local hook enforces it locally; GitHub branch protection is added in Milestone 5.
