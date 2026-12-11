@@ -1,0 +1,21 @@
+{
+  "name": "erp-sdui-studio",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Server-Driven UI form & dashboard builder for ERP workflows (ASP.NET Core 7 + Next.js + SQL Server)",
+  "scripts": {
+    "dev": "concurrently -n backend,frontend -c blue,magenta \"pnpm dev:backend\" \"pnpm dev:frontend\"",
+    "dev:backend": "dotnet run --project backend",
+    "dev:frontend": "pnpm -C frontend dev",
+    "build": "pnpm build:backend && pnpm build:frontend",
+    "build:backend": "dotnet build backend",
+    "build:frontend": "pnpm -C frontend build",
+    "lint": "pnpm -C frontend lint"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

@@ -1,0 +1,82 @@
+# =========================================================
+# .NET / Visual Studio / MSBuild
+# =========================================================
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+*.csproj.user
+artifacts/
+.vstest/
+TestResults/
+
+# =========================================================
+# IDEs / editors
+# =========================================================
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*.swo
+
+# =========================================================
+# Node / Next.js / pnpm
+# =========================================================
+node_modules/
+.pnpm-store/
+.pnpm-debug.log*
+.npm/
+.pnp
+.pnp.js
+.next/
+out/
+build/
+dist/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+.eslintcache
+
+# =========================================================
+# Package manager debug logs
+# =========================================================
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# =========================================================
+# Tests / coverage (Playwright arrives in Milestone 5)
+# =========================================================
+coverage/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# =========================================================
+# Environment / local secrets
+# =========================================================
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# =========================================================
+# Logs
+# =========================================================
+logs/
+*.log
+
+# =========================================================
+# OS junk (Windows first-class)
+# =========================================================
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
