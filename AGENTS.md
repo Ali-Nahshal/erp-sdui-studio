@@ -21,8 +21,12 @@ Source of truth for screens: **layout schema JSON** (not hardcoded React pages).
 - **Structure:** single monorepo containing `/backend` and `/frontend` (plus a root `package.json` for running both concurrently).
 - **Package manager:** `pnpm` (use pnpm for frontend and root tooling).
 - **Backend runtime:** .NET 7 (`net7.0`) with EF Core `7.0.*` packages and standard **Controllers**.
-- **Database:** SQL Server Express  
-  `Server=.\SQLEXPRESS;Database=ErpSduiBuilderDb;Trusted_Connection=True;TrustServerCertificate=True;`
+- **Database:** local SQL Server, database `ErpSduiBuilderDb`  
+  `Server=.;Database=ErpSduiBuilderDb;Trusted_Connection=True;TrustServerCertificate=True;`
+  > **Deviation from the original plan (locked):** the plan specified `Server=.\SQLEXPRESS`, but
+  > this machine has no `SQLEXPRESS` instance — only the default instance `MSSQLSERVER`
+  > (SQL Server 2022, `DESKTOP-JHONPHE`), verified reachable via `sqlcmd -S .`. The original
+  > string fails with `Error Locating Server/Instance Specified`.
 - **Frontend:** Next.js (App Router) + React + TypeScript + Tailwind CSS + Zod.
 - **Architecture pattern:** Recursive Server-Driven UI (Component Registry + Recursive Tree Renderer).
 - **Local dev ports (default):** frontend `http://localhost:3000`, backend ASP.NET defaults (`http://localhost:5000` / `https://localhost:5001`) unless scaffolded differently.
@@ -522,5 +526,17 @@ When the user says "next" (or confirms a step), the assistant will:
 - **Milestone 0, Step 11 — done:** Next.js `16.5.1` (App Router, TypeScript, Tailwind 4, `src/`, `@/*` alias) scaffolded in `frontend/` with pnpm; no nested `.git`.
 - **Milestone 0, Step 12 — done:** both apps run. Backend pinned to `http://localhost:5000` (https `5001`) in `backend/Properties/launchSettings.json`; frontend renders on `http://localhost:3000`; `pnpm -C frontend build` succeeds; `pnpm dev` runs both under `concurrently`.
 - **Environment confirmed:** .NET SDK `7.0.200`, Node `v24.15.0`, pnpm `11.9.0`; `engines.node` = `>=22`.
-- **Next step:** Milestone 0, Step 13 — commit the scaffolds on `feat/milestone-0-setup`, push, open and merge the first PR into `main`.
-- **Reminder:** direct commits to `main` are forbidden — the local hook enforces it locally; GitHub branch protection is added in Milestone 5.
+- **Milestone 1 branch:** `feat/milestone-1-backend`, cut from `main` @ `ee3afaa`.
+- **Milestone 1, Step 1 — done:** EF Core `SqlServer` + `Design` added at **`7.0.0`** (not `7.0.20`). Reason: `api.nuget.org` is unreachable from this machine and 7.0.0 was the only fully cached version. Installed with `--version 7.0.0 --no-restore` + warm global package cache. Bump to latest `7.0.x` once online.
+- **Milestone 1, Step 2 — done:** connection string in `appsettings.json` (`ConnectionStrings:Default` → `Server=.`); EF SQL logging enabled in `appsettings.Development.json`.
+- **Network constraint (active):** `api.nuget.org` and other dev hosts are blocked from this machine; the ISP DNS returns a sinkhole IP (`185.200.125.x`). A local proxy client (`127.0.0.1:12334`) is normally required and was off. `dotnet-ef` (needed in Step 4) requires `microsoft.codeanalysis.*`, which is **not** in the local cache — Step 4 is blocked until the proxy is running.
+- **Milestone 1, Step 3 — done:** `backend/Domain/Entities/{LayoutDefinition,FormSubmission}.cs`.
+- **Milestone 1, Step 4 — done:** `Infrastructure/Data/AppDbContext.cs` (max lengths, unique slug index, explicit cascade, `ApplyTimestamps` on both `SaveChanges` overloads) + DI in `Program.cs` with a fail-fast connection-string guard.
+- **Milestone 1, Step 5 — done:** `dotnet-ef` 7.0.0 → migration `20261212133626_InitialCreate`; `database update` created `ErpSduiBuilderDb` with `LayoutDefinitions`, `FormSubmissions` and a unique `IX_LayoutDefinitions_Slug`. DTOs in `backend/Contracts/Layouts/` (list omits `schema`; requests carry a structured `JsonElement`).
+- **Milestone 1, Step 6 — done:** `Application/Validation/LayoutSchemaValidator.cs` (recursive, accumulates errors, `$.children[n]` paths, type allowlist, container/leaf + `props.name` rules) and `Application/Services/{ServiceResult,LayoutService}.cs` (slug uniqueness, category allowlist, `JsonElement`↔`string` boundary).
+- **Milestone 1, Step 7 — done:** `Controllers/LayoutsController.cs` + `Contracts/Common/ApiErrorResponse.cs`; `ServiceErrorKind` → `400`/`404`/`409`/`500`; `{id:guid}` route constraint.
+- **Milestone 1, Step 8 — done:** all four endpoints exercised via Swagger — `201` + `Location`, list omits schema, detail returns `schema` as a JSON object (not a string), three distinct `400` shapes, duplicate slug `409`, `PUT` advances `updatedAt` only; `ISJSON(SchemaJson) = 1` in SQL.
+- **Milestone 1, Step 9 — done:** `DateTimeKind` fix — `Infrastructure/Data/ValueConverters/UtcDateTimeConverter.cs` applied to `CreatedAt`/`UpdatedAt`/`SubmittedAt`; every endpoint returns `...Z` and list/detail agree byte-for-byte. No migration (a converter isn't part of the model snapshot).
+- **Milestone 1, Step 10 — done:** `WeatherForecast*` removed; converter moved under `ValueConverters/`; sample `customer-onboarding` layout present in the DB; local work ready to commit and push for PR #2.
+- **Tech debt (deferred, deliberate):** `CancellationToken` not threaded through controller/service; the `AnyAsync` slug check can lose a race to the unique index and surface as `500` (needs `DbUpdateException` → `409`, likely a global exception handler); EF packages still at `7.0.0`; sample layout created by hand — no seeder (Milestone 5 owns the test-data strategy).
+- **Next step:** Milestone 2, Step 1 — frontend Zod schema for the node contract.
