@@ -7,8 +7,15 @@ import { sduiNodeSchema, type SduiNode } from "@/lib/schema/node";
 
 import { COMPONENT_MAP } from "./component-map";
 
+export type FormBinding = {
+  values: Record<string, string>;
+  onChange: (name: string, value: string) => void;
+  disabled?: boolean;
+};
+
 type Props = {
   node: unknown;
+  binding?: FormBinding;
 };
 
 function UnknownNode({ type }: { type: string }) {
@@ -27,13 +34,19 @@ function InvalidNode({ message }: { message: string }) {
   );
 }
 
-function RenderNode({ node }: { node: SduiNode }) {
+function RenderNode({
+  node,
+  binding,
+}: {
+  node: SduiNode;
+  binding?: FormBinding;
+}) {
   switch (node.type) {
     case "Section":
       return (
         <Section {...node.props}>
           {(node.children ?? []).map((child) => (
-            <DynamicRenderer key={child.id} node={child} />
+            <DynamicRenderer key={child.id} node={child} binding={binding} />
           ))}
         </Section>
       );
@@ -42,13 +55,27 @@ function RenderNode({ node }: { node: SduiNode }) {
       return <StatCard {...node.props} />;
 
     case "TextInput":
-      return <TextInput {...node.props} />;
+      return (
+        <TextInput
+          {...node.props}
+          value={binding?.values[node.props.name]}
+          onChange={binding?.onChange}
+          disabled={binding?.disabled}
+        />
+      );
 
     case "SelectInput":
-      return <SelectInput {...node.props} />;
+      return (
+        <SelectInput
+          {...node.props}
+          value={binding?.values[node.props.name]}
+          onChange={binding?.onChange}
+          disabled={binding?.disabled}
+        />
+      );
 
     case "SubmitButton":
-      return <SubmitButton {...node.props} />;
+      return <SubmitButton {...node.props} disabled={binding?.disabled} />;
 
     default: {
       // Exhaustiveness guard: adding a union member without a case becomes a
@@ -65,7 +92,7 @@ function RenderNode({ node }: { node: SduiNode }) {
  * Validates an unknown value as an SDUI node, then renders it recursively.
  * Invalid/unknown nodes render a visible fallback instead of crashing the page.
  */
-export function DynamicRenderer({ node }: Props) {
+export function DynamicRenderer({ node, binding }: Props) {
   // Fast path: give a clear fallback when the type is present but unsupported.
   if (typeof node === "object" && node !== null && "type" in node) {
     const t = (node as { type?: unknown }).type;
@@ -85,5 +112,5 @@ export function DynamicRenderer({ node }: Props) {
     );
   }
 
-  return <RenderNode node={parsed.data} />;
+  return <RenderNode node={parsed.data} binding={binding} />;
 }

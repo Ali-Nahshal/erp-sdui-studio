@@ -1,5 +1,6 @@
 import { getLayoutBySlug } from "@/lib/api/layouts";
-import { DynamicRenderer } from "@/lib/renderer/DynamicRenderer";
+import { LayoutForm } from "@/components/LayoutForm";
+import type { SduiNode } from "@/lib/schema/node";
 
 export const instant = false;
 
@@ -39,6 +40,7 @@ export default async function ViewLayoutPage({ params }: PageProps) {
   }
 
   const layout = result.data;
+  const apiBaseUrl = process.env.API_BASE_URL ?? "http://localhost:5000";
 
   return (
     <main className="mx-auto max-w-4xl p-6">
@@ -47,9 +49,11 @@ export default async function ViewLayoutPage({ params }: PageProps) {
         <h1 className="text-2xl font-semibold text-zinc-900">{layout.title}</h1>
       </div>
 
-      <div className="space-y-4">
-        <DynamicRenderer node={layout.schema} />
-      </div>
+      <LayoutForm
+        slug={layout.slug}
+        apiBaseUrl={apiBaseUrl}
+        schema={layout.schema as SduiNode}
+      />
     </main>
   );
 }
